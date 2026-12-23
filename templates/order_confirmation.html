@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ t('تم استلام طلبك') }} | بنت شام{% endblock %}
+{% block content %}
+<section class="section container confirmation-section"><div class="confirmation-card"><span class="confirmation-check"><i class="fa-solid fa-check"></i></span><span class="eyebrow">{{ t('شكراً لاختيارك بنت شام') }}</span><h1>{{ t('تم استلام طلبكِ') }}</h1><p>{{ t('سنتواصل معكِ قريباً لتأكيد التفاصيل وترتيب التوصيل.') }}</p><div class="confirmation-number"><span>{{ t('رقم الطلب') }}</span><strong>{{ order.order_number }}</strong></div><div class="confirmation-items">{% for item in order.items %}<div><span>{{ item.product.name }} × {{ item.quantity }}</span><strong>{{ "{:,.0f}".format(item.unit_price * item.quantity) }} MRU</strong></div>{% endfor %}</div><div class="summary-total"><span>{{ t('الإجمالي') }}</span><strong>{{ "{:,.0f}".format(order.total_amount) }} <small>MRU</small></strong></div>
+{% if whatsapp_number %}
+{% set wa_lines = [t('السلام عليكم، لقد قمت بتأكيد طلب جديد:'), '• ' ~ t('رقم الطلب') ~ ': ' ~ order.order_number, '• ' ~ t('الاسم الكامل') ~ ': ' ~ order.customer_name, '• ' ~ t('رقم الهاتف') ~ ': ' ~ order.phone, '• ' ~ t('المدينة') ~ ': ' ~ order.city, '• ' ~ t('عنوان التوصيل') ~ ': ' ~ order.address] %}
+{% if order.notes %}{% set _ = wa_lines.append('• ' ~ t('ملاحظات إضافية') ~ ': ' ~ order.notes) %}{% endif %}
+{% set _ = wa_lines.append('') %}
+{% for item in order.items %}{% set _ = wa_lines.append('• ' ~ item.product.name ~ ' × ' ~ item.quantity ~ ' = ' ~ '{:,.0f}'.format(item.unit_price * item.quantity) ~ ' MRU') %}{% endfor %}
+{% set _ = wa_lines.append('') %}
+{% set _ = wa_lines.append('• ' ~ t('الإجمالي') ~ ': ' ~ '{:,.0f}'.format(order.total_amount) ~ ' MRU') %}
+<a class="button whatsapp-product-button" style="margin-bottom:12px;" href="https://wa.me/{{ whatsapp_number }}?text={{ wa_lines|join('\n')|urlencode }}" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> {{ t('أرسلي تفاصيل الطلب عبر واتساب') }}</a>
+{% endif %}
+<a class="button button-dark button-full" href="{{ url_for('products.catalog') }}">{{ t('متابعة التسوق') }}</a></div></section>
+{% endblock %}

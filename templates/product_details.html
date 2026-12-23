@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | بنت شام{% endblock %}
+{% block content %}
+<section class="section container detail-page">
+  <div class="breadcrumbs"><a href="{{ url_for('main.home') }}">{{ t('الرئيسية') }}</a><span>/</span><a href="{{ url_for('products.catalog') }}">{{ t('المنتجات') }}</a><span>/</span><span>{{ product.name }}</span></div>
+  <div class="detail-grid">
+    <div class="detail-gallery"><div class="detail-main-image">{% if product.image %}<img id="main-product-image" src="{{ url_for('static', filename=product.image) }}" alt="{{ product.name }}">{% else %}<span class="image-placeholder">بنت شام</span>{% endif %}</div>
+      {% if product.images %}<div class="gallery-thumbs">{% for image in product.images %}<button type="button" class="gallery-thumb" data-image="{{ url_for('static', filename=image.image_path) }}"><img src="{{ url_for('static', filename=image.image_path) }}" alt="{{ t('صورة إضافية لـ') }} {{ product.name }}"></button>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="detail-info">{% if product.category %}<span class="eyebrow">{{ t(product.category.name) }}</span>{% endif %}<h1>{{ product.name }}</h1><div class="detail-price">{{ "{:,.0f}".format(product.price) }} <small>{{ t('أوقية موريتانية (MRU)') }}</small></div><div class="availability {% if not product.available %}unavailable{% endif %}"><span></span>{% if product.available %}{{ t('متوفر') }} — {{ product.stock }} {{ t('قطع') }}{% else %}{{ t('غير متوفر حالياً') }}{% endif %}</div><div class="detail-description">{{ product.description }}</div>
+      {% if product.available %}<form action="{{ url_for('cart.add', product_id=product.id) }}" method="post" class="detail-add-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="quantity">{{ t('الكمية') }}</label><div class="quantity-control"><button type="button" data-quantity-step="-1" aria-label="{{ t('تقليل') }}">−</button><input id="quantity" name="quantity" type="number" value="1" min="1" max="{{ product.stock }}"><button type="button" data-quantity-step="1" aria-label="{{ t('زيادة') }}">+</button></div><button class="button button-dark" type="submit"><i class="fa-solid fa-bag-shopping"></i> {{ t('أضيفي إلى السلة') }}</button></form>{% endif %}
+      {% if whatsapp_number %}
+      <a id="whatsapp-order-btn"
+         class="button whatsapp-product-button"
+         href="https://wa.me/{{ whatsapp_number }}?text={{ (t('السلام عليكم، أود طلب المنتج التالي:') ~ '\n• ' ~ t('المنتج') ~ ': ' ~ product.name ~ ('\n• ' ~ t('القسم') ~ ': ' ~ t(product.category.name) if product.category else '') ~ '\n• ' ~ t('السعر') ~ ': ' ~ '{:,.0f}'.format(product.price) ~ ' MRU\n• ' ~ t('الكمية') ~ ': 1\n• ' ~ t('الإجمالي') ~ ': ' ~ '{:,.0f}'.format(product.price) ~ ' MRU\n• ' ~ t('الرابط') ~ ': ' ~ request.url)|urlencode }}"
+         data-wa-phone="{{ whatsapp_number }}"
+         data-wa-name="{{ product.name }}"
+         data-wa-category="{{ t(product.category.name) if product.category else '' }}"
+         data-wa-price="{{ product.price }}"
+         data-wa-url="{{ request.url }}"
+         data-wa-intro="{{ t('السلام عليكم، أود طلب المنتج التالي:') }}"
+         data-wa-lbl-name="{{ t('المنتج') }}"
+         data-wa-lbl-cat="{{ t('القسم') }}"
+         data-wa-lbl-price="{{ t('السعر') }}"
+         data-wa-lbl-qty="{{ t('الكمية') }}"
+         data-wa-lbl-total="{{ t('الإجمالي') }}"
+         data-wa-lbl-link="{{ t('الرابط') }}"
+         target="_blank" rel="noopener noreferrer">
+        <i class="fa-brands fa-whatsapp"></i> {{ t('اطلبي عبر واتساب الآن') }}
+      </a>
+      {% endif %}
+      <div class="detail-assurance"><span><i class="fa-solid fa-truck"></i> {{ t('التوصيل حسب الترتيب مع المتجر') }}</span><span><i class="fa-solid fa-heart"></i> {{ t('اختيار بنت شام') }}</span></div>
+    </div>
+  </div>
+</section>
+{% if related %}<section class="section section-tint"><div class="container"><div class="section-heading"><div><span class="eyebrow">{{ t('قد يعجبك أيضاً') }}</span><h2>{{ t('منتجات مشابهة') }}</h2></div></div><div class="product-grid">{% for product in related %}{% include "partials/product_card.html" %}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

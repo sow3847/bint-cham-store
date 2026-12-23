@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('دخول الإدارة') }} | بنت شام{% endblock %}
+{% block content %}
+<section class="section container auth-section">
+  <div class="auth-card admin-login-card">
+    <div style="width:76px;height:76px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(188,145,101,0.45);box-shadow:0 8px 24px rgba(20,18,16,0.12);">
+      <img src="{{ url_for('static', filename='images/logo-round.png') }}" alt="بنت الشام" style="width:100%;height:100%;object-fit:cover;">
+    </div>
+    <span class="eyebrow">{{ t('مساحة خاصة') }}</span>
+    <h1>{{ t('دخول الإدارة') }}</h1>
+    <p>{{ t('أدخلي كلمة مرور الإدارة للمتابعة.') }}</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>{{ t('كلمة المرور') }}
+        <input required type="password" name="password" autocomplete="current-password" autofocus>
+      </label>
+      <button class="button button-dark button-full">{{ t('دخول آمن') }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

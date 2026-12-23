@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+<section class="hero" id="hero" data-logo-url="{{ url_for('static', filename='images/logo-round.png') }}">
+  <canvas id="hero-3d-canvas" class="hero-3d-canvas" aria-hidden="true"></canvas>
+  <div class="hero-atmosphere" aria-hidden="true"></div>
+  <div class="hero-pattern" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow hero-stagger"><span class="eyebrow-line"></span> {{ t('أناقتك تبدأ من هنا') }}</span>
+      <h1 class="hero-stagger">{{ t('أهلاً بكِ في') }}<br><em>بنت شام</em></h1>
+      <p class="hero-stagger">{{ t('اختيارات جميلة، تفاصيل مدروسة، وتجربة تسوق صُممت لتكون أقرب إليكِ.') }}</p>
+      <div class="hero-cta-group hero-stagger">
+        <a class="button button-gold" href="{{ url_for('products.catalog') }}">{{ t('تسوقي الآن') }} <i class="fa-solid fa-arrow-left"></i></a>
+        <a class="button button-glass" href="#categories">{{ t('الأقسام') }} <i class="fa-solid fa-layer-group"></i></a>
+      </div>
+      <div class="hero-signature hero-stagger"><span>بنت شام</span><small>{{ t('اختاري ما يشبهك') }}</small></div>
+    </div>
+    <div class="hero-art" aria-label="{{ t('تصميم زخرفي لبنت شام') }}">
+      <div class="art-circle art-circle-one"></div>
+      <div class="art-circle art-circle-two"></div>
+      <div class="art-orbit art-orbit-three"></div>
+      <div class="hero-medallion" data-parallax="-0.12">
+        <div class="hero-medallion-halo" aria-hidden="true"></div>
+        <img class="hero-medallion-logo" src="{{ url_for('static', filename='images/logo-round.png') }}" alt="بنت الشام - Bent Alsham" width="240" height="240" fetchpriority="high">
+      </div>
+      <span class="art-sparkle sparkle-one">✳</span>
+      <span class="art-sparkle sparkle-two">✦</span>
+    </div>
+  </div>
+  <a class="hero-bottom container" href="#categories">
+    <span>01 — 03</span>
+    <span class="hero-bottom-line"></span>
+    <span>{{ t('اكتشفي مجموعتنا') }}</span>
+  </a>
+</section>
+
+<section class="section container" id="categories">
+  <div class="section-heading" data-reveal><div><span class="eyebrow">{{ t('تصفحي حسب ذوقك') }}</span><h2>{{ t('أقسامنا') }}</h2></div><a class="text-link" href="{{ url_for('products.catalog') }}">{{ t('كل المنتجات') }} <i class="fa-solid fa-arrow-left"></i></a></div>
+  {% if categories %}
+  <div class="category-grid">{% for category in categories %}
+    <a class="category-card" href="{{ url_for('products.catalog', category=category.id) }}" data-reveal>
+      <div class="category-image">{% if category.image %}<img src="{{ url_for('static', filename=category.image) }}" alt="{{ t(category.name) }}" loading="lazy">{% else %}<span class="category-initial">{{ t(category.name)[:1] }}</span>{% endif %}<span class="category-arrow"><i class="fa-solid fa-arrow-left"></i></span></div>
+      <div class="category-caption"><h3>{{ t(category.name) }}</h3><span>{{ t('اكتشفي القسم') }}</span></div>
+    </a>
+  {% endfor %}</div>
+  {% else %}<div class="empty-state compact" data-reveal><span class="empty-icon">✳</span><h3>{{ t('نحضّر لكِ أقساماً مميزة') }}</h3><p>{{ t('ستظهر الأقسام هنا فور إضافتها من لوحة الإدارة.') }}</p></div>{% endif %}
+</section>
+
+<section class="section section-tint">
+  <div class="container">
+    <div class="section-heading" data-reveal><div><span class="eyebrow">{{ t('مختارة بعناية') }}</span><h2>{{ t('اختيارات بنت شام') }}</h2></div><a class="text-link" href="{{ url_for('products.catalog') }}">{{ t('تصفحي الكل') }} <i class="fa-solid fa-arrow-left"></i></a></div>
+    {% if featured %}<div class="product-grid">{% for product in featured %}{% include "partials/product_card.html" %}{% endfor %}</div>
+    {% else %}<div class="empty-state" data-reveal><span class="empty-icon">✳</span><h3>{{ t('مساحة تنتظر اختياراتك') }}</h3><p>{{ t('لا توجد منتجات بعد. أضيفي المنتجات الحقيقية من') }} <a href="{{ url_for('admin.login') }}">{{ t('لوحة الإدارة') }}</a> {{ t('لتظهر هنا.') }}</p></div>{% endif %}
+  </div>
+</section>
+
+{% if newest %}
+<section class="section container"><div class="section-heading" data-reveal><div><span class="eyebrow">{{ t('وصلت حديثاً') }}</span><h2>{{ t('جديدنا') }}</h2></div><a class="text-link" href="{{ url_for('products.catalog', sort='newest') }}">{{ t('اكتشفي الجديد') }} <i class="fa-solid fa-arrow-left"></i></a></div><div class="product-grid">{% for product in newest %}{% include "partials/product_card.html" %}{% endfor %}</div></section>
+{% endif %}
+
+<section class="about-band" id="about">
+  <div class="about-glow" aria-hidden="true"></div>
+  <div class="container about-inner" data-reveal>
+    <div class="about-logo-frame" data-parallax="-0.08">
+      <img src="{{ url_for('static', filename='images/logo-round.png') }}" alt="بنت الشام" width="112" height="112" loading="lazy">
+    </div>
+    <div><span class="eyebrow">{{ t('حكاية بنت شام') }}</span><h2>{{ t('ذوقكِ... حكايتكِ') }}</h2><p>{{ t('متجر موريتاني يقدّم لك تجربة تسوق عربية أنيقة. نؤمن أن الجمال في التفاصيل، وأن اختيارك يستحق أن يكون سهلاً ومميزاً.') }}</p></div>
+    <a class="button button-outline" href="{{ url_for('main.contact') }}">{{ t('تعرفي علينا') }} <i class="fa-solid fa-arrow-left"></i></a>
+  </div>
+</section>
+
+<section class="location-section section container">
+  <div class="location-copy" data-reveal><span class="eyebrow">{{ t('زورينا في نواكشوط') }}</span><h2>{{ t('بنت الشام، أقرب إليكِ') }}</h2><p>{{ t('يسعدنا استقبالكم في متجرنا في نواكشوط. افتحي الموقع في خرائط Google للوصول إلينا والاطلاع على صور المكان.') }}</p>
+    <div class="location-rating"><span class="rating-stars" aria-label="{{ t('تقييم Google') }} {{ store_map_rating }} {{ t('من 5') }}">★★★★☆</span><strong>{{ store_map_rating }}<small>/5</small></strong><span>{{ t('على Google Maps ·') }} {{ store_map_review_count }} {{ t('مراجعة') }}</span></div>
+    <div class="location-address"><i class="fa-solid fa-location-dot"></i><span>{{ store_address }}</span></div>
+    <div class="location-actions"><a class="button button-dark" href="{{ store_maps_url }}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-diamond-turn-right"></i> {{ t('الاتجاهات والصور') }}</a><a class="location-phone" href="tel:+22248444441"><i class="fa-solid fa-phone"></i> <bdi dir="ltr">+222 48 44 44 41</bdi></a></div>
+  </div>
+  <a class="location-map" data-reveal href="{{ store_maps_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('افتح موقع بنت الشام على خرائط Google') }}">
+    <iframe src="{{ store_map_embed_url }}" title="{{ t('موقع المتجر') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+    <span class="map-open"><i class="fa-solid fa-arrow-up-right-from-square"></i> {{ t('افتحي الخريطة') }}</span>
+  </a>
+</section>
+
+<section class="section container contact-strip" data-reveal><div><span class="eyebrow">{{ t('نحن هنا من أجلك') }}</span><h2>{{ t('يسعدنا تواصلكِ معنا') }}</h2><p>{{ t('للاستفسارات ومتابعة الطلبات، تواصلي معنا مباشرة.') }}</p></div><div class="contact-actions"><a class="button button-dark" href="tel:+22248444441"><i class="fa-solid fa-phone"></i> <bdi dir="ltr">+222 48 44 44 41</bdi></a><a class="button button-soft" href="https://m.me/61591784788990" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook-messenger"></i> {{ t('راسلينا على ماسنجر') }}</a></div></section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/hero-3d.js') }}" defer></script>{% endblock %}

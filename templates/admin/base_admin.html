@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-shell container">
+  <aside class="admin-sidebar"><div class="admin-sidebar-brand"><img class="brand-logo" src="{{ url_for('static', filename='images/logo-round.png') }}" alt="بنت الشام" width="40" height="40"><span>{{ t('إدارة المتجر') }}<small>بنت شام</small></span></div><nav><a href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-chart-pie"></i> {{ t('نظرة عامة') }}</a><a href="{{ url_for('admin.products') }}"><i class="fa-solid fa-box-open"></i> {{ t('المنتجات') }}</a><a href="{{ url_for('admin.categories') }}"><i class="fa-solid fa-layer-group"></i> {{ t('الأقسام') }}</a><a href="{{ url_for('admin.orders') }}"><i class="fa-solid fa-receipt"></i> {{ t('الطلبات') }}</a><a href="{{ url_for('admin.customers') }}"><i class="fa-solid fa-users"></i> {{ t('العملاء') }}</a><a href="{{ url_for('admin.change_password') }}"><i class="fa-solid fa-key"></i> {{ t('كلمة المرور') }}</a></nav><form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button><i class="fa-solid fa-arrow-right-from-bracket"></i> {{ t('تسجيل الخروج') }}</button></form></aside>
+  <div class="admin-content">{% block admin_content %}{% endblock %}</div>
+</section>
+{% endblock %}

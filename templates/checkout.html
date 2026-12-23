@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('إتمام الطلب') }} | بنت شام{% endblock %}
+{% block content %}
+<section class="page-intro"><div class="container"><span class="eyebrow">{{ t('خطوة أخيرة') }}</span><h1>{{ t('تأكيد الطلب') }}</h1><div class="breadcrumbs"><a href="{{ url_for('cart.view_cart') }}">{{ t('السلة') }}</a><span>/</span><span>{{ t('بيانات التوصيل') }}</span></div></div></section>
+<section class="section container checkout-layout">
+  <form method="post" class="checkout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>{{ t('بيانات التواصل والتوصيل') }}</h2><p>{{ t('سنتواصل معكِ لتأكيد الطلب وتفاصيل التوصيل.') }}</p>
+    <label>{{ t('الاسم الكامل') }}<input required name="customer_name" maxlength="120" autocomplete="name" value="{{ request.form.get('customer_name', name) }}"></label>
+    <label>{{ t('رقم الهاتف') }}<input required name="phone" type="tel" maxlength="30" autocomplete="tel" value="{{ request.form.get('phone', phone) }}" placeholder="{{ t('مثال: 48 44 44 41') }}"></label>
+    <label>{{ t('المدينة') }}<input required name="city" maxlength="100" autocomplete="address-level2" value="{{ request.form.get('city', '') }}"></label>
+    <label>{{ t('عنوان التوصيل') }}<input required name="address" maxlength="255" autocomplete="street-address" value="{{ request.form.get('address', '') }}"></label>
+    <label>{{ t('ملاحظات إضافية') }} <span class="optional">{{ t('(اختياري)') }}</span><textarea name="notes" rows="3" maxlength="2000">{{ request.form.get('notes', '') }}</textarea></label>
+    <button type="submit" class="button button-dark button-full">{{ t('تأكيد الطلب') }} <i class="fa-solid fa-arrow-left"></i></button><span class="checkout-privacy"><i class="fa-solid fa-lock"></i> {{ t('بياناتك تستخدم لإتمام الطلب فقط.') }}</span>
+  </form>
+  <aside class="order-summary checkout-summary"><h2>{{ t('طلبك') }}</h2>{% for row in rows %}<div class="checkout-item"><div>{% if row.product.image %}<img src="{{ url_for('static', filename=row.product.image) }}" alt="">{% else %}<span class="mini-placeholder">ب</span>{% endif %}<span>{{ row.product.name }} <small>× {{ row.quantity }}</small></span></div><strong>{{ "{:,.0f}".format(row.subtotal) }} MRU</strong></div>{% endfor %}<div class="summary-total"><span>{{ t('الإجمالي') }}</span><strong>{{ "{:,.0f}".format(total) }} <small>MRU</small></strong></div><p class="secure-note">{{ t('لا يتم تحصيل أي مبلغ إلكترونياً. سيتم تأكيد تفاصيل طلبك هاتفياً.') }}</p></aside>
+</section>
+{% endblock %}

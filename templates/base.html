@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="{{ current_language }}" dir="{{ text_direction }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141210">
+  <title>{% block title %}{{ t('بنت شام | أناقة تختارها بنفسك') }}{% endblock %}</title>
+  <meta name="description" content="{{ t('بنت شام — متجر إلكتروني موريتاني بتجربة تسوق عربية أنيقة.') }}">
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="apple-touch-icon" sizes="192x192" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <div class="site-preloader" id="site-preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-ring">
+        <img class="preloader-logo" src="{{ url_for('static', filename='images/logo-round.png') }}" alt="" width="112" height="112" decoding="async">
+      </div>
+      <span class="preloader-wordmark">BENT ALSHAM</span>
+      <span class="preloader-progress"><span></span></span>
+    </div>
+  </div>
+  <div class="page-transition" id="page-transition" aria-hidden="true"></div>
+  <div class="announcement">{{ t('تفاصيل صغيرة تصنع أناقة كبيرة') }} <span>✦</span> {{ t('بنت شام، من موريتانيا بكل حب') }}</div>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('main.home') }}" aria-label="{{ t('بنت شام - الرئيسية') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo-round.png') }}" alt="بنت الشام - Bent Alsham" width="46" height="46">
+        <span class="brand-name">بنت شام<small>BENT ALSHAM</small></span>
+      </a>
+      <button class="menu-toggle" aria-label="{{ t('فتح القائمة') }}" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+      <nav class="main-nav" aria-label="{{ t('القائمة الرئيسية') }}">
+        <a href="{{ url_for('main.home') }}">{{ t('الرئيسية') }}</a>
+        <a href="{{ url_for('products.catalog') }}">{{ t('المنتجات') }}</a>
+        <a href="{{ url_for('main.home') }}#categories">{{ t('الأقسام') }}</a>
+        <a href="{{ url_for('main.home') }}#about">{{ t('من نحن') }}</a>
+        <a href="{{ url_for('main.contact') }}">{{ t('اتصل بنا') }}</a>
+        <a href="{{ url_for('admin.login') }}">{{ t('الإدارة') }}</a>
+        <form class="language-switcher" method="post" action="{{ url_for('main.set_language') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+          <select name="language" aria-label="{{ t('لغة الموقع') }}" onchange="this.form.submit()">
+            <option value="ar" {% if current_language == 'ar' %}selected{% endif %}>العربية</option>
+            <option value="en" {% if current_language == 'en' %}selected{% endif %}>English</option>
+            <option value="fr" {% if current_language == 'fr' %}selected{% endif %}>Français</option>
+          </select>
+          <button type="submit" aria-label="{{ t('تغيير اللغة') }}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>
+        </form>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-link" href="{{ url_for('products.catalog') }}" aria-label="{{ t('بحث') }}"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a class="icon-link account-link" href="{{ url_for('auth.profile') if current_user.is_authenticated else url_for('auth.login') }}" aria-label="{{ t('حسابي') }}"><i class="fa-regular fa-user"></i></a>
+        <a class="icon-link cart-link" href="{{ url_for('cart.view_cart') }}" aria-label="{{ t('سلة التسوق') }}"><i class="fa-solid fa-bag-shopping"></i><span class="cart-count">{{ cart_count }}</span></a>
+      </div>
+    </div>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="container flash-stack" role="status">{% for category, message in messages %}<div class="flash flash-{{ category }}"><span>{{ t(message) }}</span><button aria-label="{{ t('إغلاق') }}" class="flash-close">×</button></div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="footer-glow" aria-hidden="true"></div>
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="{{ url_for('main.home') }}">
+          <img class="brand-logo brand-logo-lg" src="{{ url_for('static', filename='images/logo-round.png') }}" alt="بنت الشام - Bent Alsham" width="60" height="60" loading="lazy">
+          <span class="brand-name">بنت شام<small>BENT ALSHAM</small></span>
+        </a>
+        <p>{{ t('مساحة أنيقة لاكتشاف اختياراتك المفضلة، من قلب موريتانيا.') }}</p>
+      </div>
+      <div><h3>{{ t('روابط سريعة') }}</h3><a href="{{ url_for('main.home') }}">{{ t('الرئيسية') }}</a><a href="{{ url_for('products.catalog') }}">{{ t('تسوقي المنتجات') }}</a><a href="{{ url_for('main.home') }}#about">{{ t('من نحن') }}</a><a href="{{ url_for('admin.login') }}">{{ t('الإدارة') }}</a></div>
+      <div><h3>{{ t('تواصلي معنا') }}</h3><a href="tel:+22248444441"><bdi dir="ltr">+222 48 44 44 41</bdi></a><a href="{{ store_maps_url }}" target="_blank" rel="noopener noreferrer">{{ store_address }}</a><a href="https://www.facebook.com/profile.php?id=61591784788990" target="_blank" rel="noopener noreferrer">{{ t('فيسبوك') }}</a><a href="https://www.tiktok.com/@bnt.chaam" target="_blank" rel="noopener noreferrer">{{ t('تيك توك') }}</a><a href="https://m.me/61591784788990" target="_blank" rel="noopener noreferrer">{{ t('مراسلة عبر ماسنجر') }}</a>{% if whatsapp_number %}<a href="https://wa.me/{{ whatsapp_number }}">{{ t('واتساب') }}</a>{% endif %}</div>
+      <div class="footer-note"><span class="footer-flower">✳</span><p>{{ t('اختاري ما يشبهك') }}<br>{{ t('واستمتعي بكل لحظة.') }}</p></div>
+    </div>
+    <div class="container footer-bottom"><span>© {{ now().year if now is defined else 2026 }} {{ t('بنت شام. جميع الحقوق محفوظة.') }}</span><span>{{ t('صُنع بكل عناية في موريتانيا') }}</span></div>
+  </footer>
+  <a class="floating-messenger" href="https://m.me/61591784788990" target="_blank" rel="noopener noreferrer" aria-label="{{ t('تواصلي معنا عبر ماسنجر') }}"><i class="fa-brands fa-facebook-messenger"></i></a>
+  {% if whatsapp_number %}<a class="floating-whatsapp" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener noreferrer" aria-label="{{ t('تواصلي معنا عبر واتساب') }}"><i class="fa-brands fa-whatsapp"></i><span>{{ t('واتساب') }}</span></a>{% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/cart.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/animations.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

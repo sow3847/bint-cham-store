@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ t('تسجيل الدخول') }} | بنت شام{% endblock %}
+{% block content %}
+<section class="section container auth-section"><div class="auth-card"><span class="auth-icon"><i class="fa-regular fa-user"></i></span><span class="eyebrow">{{ t('يسعدنا عودتك') }}</span><h1>{{ t('تسجيل الدخول') }}</h1><p>{{ t('سجّلي الدخول لمتابعة طلباتكِ وبياناتك.') }}</p><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>{{ t('البريد الإلكتروني') }}<input type="email" name="email" required autocomplete="email" value="{{ request.form.get('email', '') }}"></label><label>{{ t('كلمة المرور') }}<input type="password" name="password" required autocomplete="current-password"></label><label class="checkbox-label"><input type="checkbox" name="remember"> {{ t('تذكريني على هذا الجهاز') }}</label><button class="button button-dark button-full">{{ t('دخول إلى حسابي') }}</button></form><div class="auth-switch">{{ t('ليس لديكِ حساب؟') }} <a href="{{ url_for('auth.register') }}">{{ t('أنشئي حساباً جديداً') }}</a></div></div></section>
+{% endblock %}

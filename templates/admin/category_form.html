@@ -1,0 +1,6 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ t('تعديل القسم') }} | {{ t('إدارة المتجر') }}{% endblock %}
+{% block admin_content %}
+<div class="admin-heading"><div><span class="eyebrow">{{ t('تنظيم الكتالوج') }}</span><h1>{{ t('تعديل القسم') }}</h1></div><a class="text-link" href="{{ url_for('admin.categories') }}">{{ t('← العودة للأقسام') }}</a></div>
+<form method="post" enctype="multipart/form-data" class="admin-panel admin-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>{{ t('اسم القسم') }}<input required name="name" maxlength="100" value="{{ category.name }}"></label><label>{{ t('وصف القسم') }}<textarea name="description" rows="4">{{ category.description or '' }}</textarea></label><label>{{ t('تغيير صورة القسم') }} <span class="optional">{{ t('(اختياري)') }}</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"></label><button class="button button-dark">{{ t('حفظ التعديلات') }}</button></form>
+{% endblock %}

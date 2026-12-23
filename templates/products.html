@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('المنتجات') }} | بنت شام{% endblock %}
+{% block content %}
+<section class="page-intro"><div class="container"><span class="eyebrow">{{ t('اكتشفي اختياراتك') }}</span><h1>{{ t('منتجات بنت شام') }}</h1><p>{{ t('اختيارات متنوعة صُممت لتناسب ذوقك.') }}</p><div class="breadcrumbs"><a href="{{ url_for('main.home') }}">{{ t('الرئيسية') }}</a><span>/</span><span>{{ t('المنتجات') }}</span></div></div></section>
+<section class="section container catalog-layout">
+  <aside class="filter-panel"><h2>{{ t('تصفية المنتجات') }}</h2><form method="get" action="{{ url_for('products.catalog') }}" class="filter-form">
+    <label>{{ t('ابحثي عن منتج') }}<input id="catalog-search" type="search" name="q" value="{{ search }}" placeholder="{{ t('اسم المنتج...') }}"></label>
+    <label>{{ t('القسم') }}<select name="category"><option value="">{{ t('كل الأقسام') }}</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected_category == category.id %}selected{% endif %}>{{ t(category.name) }}</option>{% endfor %}</select></label>
+    <div class="price-fields"><label>{{ t('السعر من') }}<input type="number" name="min_price" min="0" step="1" value="{{ min_price }}" placeholder="0"></label><label>{{ t('إلى') }}<input type="number" name="max_price" min="0" step="1" value="{{ max_price }}" placeholder="∞"></label></div>
+    <label>{{ t('ترتيب حسب') }}<select name="sort"><option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>{{ t('الأحدث') }}</option><option value="price_asc" {% if selected_sort == 'price_asc' %}selected{% endif %}>{{ t('السعر: الأقل أولاً') }}</option><option value="price_desc" {% if selected_sort == 'price_desc' %}selected{% endif %}>{{ t('السعر: الأعلى أولاً') }}</option><option value="name" {% if selected_sort == 'name' %}selected{% endif %}>{{ t('الاسم') }}</option></select></label>
+    <button class="button button-dark button-full">{{ t('عرض النتائج') }}</button><a class="reset-link" href="{{ url_for('products.catalog') }}">{{ t('إعادة ضبط التصفية') }}</a>
+  </form></aside>
+  <div class="catalog-results"><div class="results-bar"><span>{{ pagination.total }} {{ t('منتج') }}</span>{% if search %}<span>{{ t('نتائج البحث عن:') }} «{{ search }}»</span>{% endif %}</div>
+    {% if pagination.items %}<div class="product-grid">{% for product in pagination.items %}{% include "partials/product_card.html" %}{% endfor %}</div>
+    {% else %}<div class="empty-state"><span class="empty-icon">⌕</span><h3>{{ t('لم نعثر على منتجات') }}</h3><p>{{ t('جربي تعديل خيارات البحث، أو عودي لاحقاً لاكتشاف منتجاتنا.') }}</p></div>{% endif %}
+    {% if pagination.pages > 1 %}<nav class="pagination" aria-label="{{ t('صفحات المنتجات') }}">{% if pagination.has_prev %}<a href="{{ url_for('products.catalog', page=pagination.prev_num, q=search, category=selected_category, sort=selected_sort, min_price=min_price, max_price=max_price) }}">{{ t('السابق') }}</a>{% endif %}{% for page_num in pagination.iter_pages() %}{% if page_num %}<a class="{% if page_num == pagination.page %}active{% endif %}" href="{{ url_for('products.catalog', page=page_num, q=search, category=selected_category, sort=selected_sort, min_price=min_price, max_price=max_price) }}">{{ page_num }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}{% if pagination.has_next %}<a href="{{ url_for('products.catalog', page=pagination.next_num, q=search, category=selected_category, sort=selected_sort, min_price=min_price, max_price=max_price) }}">{{ t('التالي') }}</a>{% endif %}</nav>{% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/products.js') }}" defer></script>{% endblock %}

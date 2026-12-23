@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ t('الصفحة غير موجودة') }} | بنت شام{% endblock %}
+{% block content %}<section class="section container error-page"><span class="error-code">404</span><h1>{{ t('هذه الصفحة غير موجودة') }}</h1><p>{{ t('يبدو أن الرابط غير صحيح أو أن الصفحة انتقلت.') }}</p><a class="button button-dark" href="{{ url_for('main.home') }}">{{ t('العودة للرئيسية') }}</a></section>{% endblock %}
