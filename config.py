@@ -5,13 +5,19 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+_database_url = os.getenv(
+    "DATABASE_URL",
+    "mysql+pymysql://root:@localhost/bint_cham?charset=utf8mb4",
+)
+if _database_url.startswith("postgres://"):
+    _database_url = "postgresql+psycopg://" + _database_url[len("postgres://"):]
+elif _database_url.startswith("postgresql://"):
+    _database_url = "postgresql+psycopg://" + _database_url[len("postgresql://"):]
+
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY")
-    SQLALCHEMY_DATABASE_URI = os.getenv(
-        "DATABASE_URL",
-        "mysql+pymysql://root:@localhost/bint_cham?charset=utf8mb4",
-    )
+    SQLALCHEMY_DATABASE_URI = _database_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024
     UPLOAD_FOLDER = Path(__file__).parent / "static" / "uploads"
