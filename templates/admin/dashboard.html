@@ -1,7 +1,69 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}{{ t('لوحة الإدارة') }} | بنت شام{% endblock %}
 {% block admin_content %}
-<div class="admin-heading"><div><span class="eyebrow">{{ t('مساحة العمل') }}</span><h1>{{ t('مرحباً،') }} {{ current_user.full_name }}</h1><p>{{ t('إليكِ ملخص متجرك اليوم.') }}</p></div><a class="button button-dark" href="{{ url_for('admin.add_product') }}"><i class="fa-solid fa-plus"></i> {{ t('إضافة منتج') }}</a></div>
-<div class="stats-grid"><article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-box-open"></i></span><span>{{ t('إجمالي المنتجات') }}</span><strong>{{ product_count }}</strong><a href="{{ url_for('admin.products') }}">{{ t('إدارة المنتجات ←') }}</a></article><article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-receipt"></i></span><span>{{ t('إجمالي الطلبات') }}</span><strong>{{ order_count }}</strong><a href="{{ url_for('admin.orders') }}">{{ t('متابعة الطلبات ←') }}</a></article><article class="stat-card"><span class="stat-icon"><i class="fa-solid fa-users"></i></span><span>{{ t('العملاء المسجلون') }}</span><strong>{{ customer_count }}</strong><a href="{{ url_for('admin.customers') }}">{{ t('عرض العملاء ←') }}</a></article></div>
-<section class="admin-panel"><div class="panel-heading"><h2>{{ t('أحدث الطلبات') }}</h2><a href="{{ url_for('admin.orders') }}">{{ t('كل الطلبات') }}</a></div>{% if recent_orders %}<div class="table-wrap"><table class="data-table"><thead><tr><th>{{ t('رقم الطلب') }}</th><th>{{ t('العميل') }}</th><th>{{ t('الهاتف') }}</th><th>{{ t('الإجمالي') }}</th><th>{{ t('الحالة') }}</th></tr></thead><tbody>{% for order in recent_orders %}<tr><td>{{ order.order_number }}</td><td>{{ order.customer_name }}</td><td>{{ order.phone }}</td><td>{{ "{:,.0f}".format(order.total_amount) }} MRU</td><td><span class="status status-{{ order.status|lower }}">{{ t(order.status) }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="admin-empty">{{ t('ستظهر الطلبات الجديدة هنا.') }}</p>{% endif %}</section>
+<div class="admin-heading">
+  <div>
+    <span class="eyebrow">{{ t('مساحة العمل') }}</span>
+    <h1>{{ t('مرحباً،') }} {{ current_user.full_name }}</h1>
+    <p>{{ t('إليكِ ملخص متجرك اليوم.') }}</p>
+  </div>
+  <a class="button button-dark" href="{{ url_for('admin.add_product') }}"><i class="fa-solid fa-plus"></i> {{ t('إضافة
+    منتج') }}</a>
+</div>
+
+<div class="stats-grid">
+  <article class="stat-card">
+    <span class="stat-icon"><i class="fa-solid fa-box-open"></i></span>
+    <span class="stat-label">{{ t('إجمالي المنتجات') }}</span>
+    <strong>{{ product_count }}</strong>
+    <a href="{{ url_for('admin.products') }}">{{ t('إدارة المنتجات') }} <i class="fa-solid fa-arrow-left"></i></a>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon"><i class="fa-solid fa-receipt"></i></span>
+    <span class="stat-label">{{ t('إجمالي الطلبات') }}</span>
+    <strong>{{ order_count }}</strong>
+    <a href="{{ url_for('admin.orders') }}">{{ t('متابعة الطلبات') }} <i class="fa-solid fa-arrow-left"></i></a>
+  </article>
+  <article class="stat-card">
+    <span class="stat-icon"><i class="fa-solid fa-users"></i></span>
+    <span class="stat-label">{{ t('العملاء المسجلون') }}</span>
+    <strong>{{ customer_count }}</strong>
+    <a href="{{ url_for('admin.customers') }}">{{ t('عرض العملاء') }} <i class="fa-solid fa-arrow-left"></i></a>
+  </article>
+</div>
+
+<section class="admin-panel">
+  <div class="panel-heading">
+    <h2>{{ t('أحدث الطلبات') }}</h2>
+    <a href="{{ url_for('admin.orders') }}">{{ t('كل الطلبات') }} <i class="fa-solid fa-arrow-left"></i></a>
+  </div>
+  {% if recent_orders %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ t('رقم الطلب') }}</th>
+          <th>{{ t('العميل') }}</th>
+          <th>{{ t('الهاتف') }}</th>
+          <th>{{ t('الإجمالي') }}</th>
+          <th>{{ t('الحالة') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in recent_orders %}
+        <tr>
+          <td><strong>{{ order.order_number }}</strong></td>
+          <td>{{ order.customer_name }}</td>
+          <td><bdi dir="ltr">{{ order.phone }}</bdi></td>
+          <td>{{ "{:,.0f}".format(order.total_amount) }} MRU</td>
+          <td><span class="status status-{{ order.status|lower }}">{{ t(order.status) }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="admin-empty">{{ t('ستظهر الطلبات الجديدة هنا.') }}</p>
+  {% endif %}
+</section>
 {% endblock %}

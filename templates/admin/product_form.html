@@ -1,18 +1,119 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}{{ t('تعديل المنتج') if product else t('إضافة منتج') }} | بنت شام{% endblock %}
 {% block admin_content %}
-<div class="admin-heading"><div><span class="eyebrow">{{ t('كتالوج المتجر') }}</span><h1>{{ t('تعديل المنتج') if product else t('إضافة منتج جديد') }}</h1><p>{{ t('أدخلي معلومات المنتج الفعلية ليظهر في المتجر.') }}</p></div><a class="text-link" href="{{ url_for('admin.products') }}">← {{ t('العودة للمنتجات') }}</a></div>
-<form method="post" enctype="multipart/form-data" class="admin-panel admin-form product-editor-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-grid"><label>{{ t('اسم المنتج') }}<input required name="name" maxlength="180" value="{{ request.form.get('name', product.name if product else '') }}"></label><label>{{ t('القسم') }}<select name="category_id"><option value="">{{ t('بدون قسم') }}</option>{% for category in categories %}<option value="{{ category.id }}" {% if request.form.get('category_id', product.category_id if product else '')|string == category.id|string %}selected{% endif %}>{{ t(category.name) }}</option>{% endfor %}</select></label><label>{{ t('السعر (MRU)') }}<input required type="number" name="price" min="0.01" step="0.01" value="{{ request.form.get('price', product.price if product else '') }}"></label><label>{{ t('الكمية المتوفرة') }}<input required type="number" name="stock" min="0" step="1" value="{{ request.form.get('stock', product.stock if product else 0) }}"></label><label class="full-span">{{ t('الوصف الكامل') }}<textarea required name="description" rows="6">{{ request.form.get('description', product.description if product else '') }}</textarea></label></div>
-  <div class="admin-photo-editor" data-photo-editor>
-    <div class="photo-editor-heading"><div><h2>{{ t('صور المنتج') }}</h2><p>{{ t('صورة رئيسية وصورتان إضافيتان كحد أقصى — JPG أو PNG أو WEBP أو GIF.') }}</p></div><span class="photo-count" data-photo-count>{{ 1 + (product.images|length if product else 0) if product and product.image else product.images|length if product else 0 }} / 3</span></div>
-    <div class="photo-slots">
-      <label class="photo-slot photo-slot-main"><span class="photo-slot-preview">{% if product and product.image %}<img src="{{ url_for('static', filename=product.image) }}" alt="{{ t('الصورة الرئيسية الحالية') }}">{% else %}<i class="fa-regular fa-image"></i>{% endif %}</span><strong>{{ t('الصورة الرئيسية') }}</strong><small>{% if product %}{{ t('اختياري — اتركيه كما هو للإبقاء على الصورة') }}{% else %}{{ t('مطلوبة') }}{% endif %}</small><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" {% if not product %}required{% endif %} data-photo-main></label>
-      <label class="photo-slot photo-slot-extra" data-photo-slot><span class="photo-slot-preview">{% if product and product.images|length > 0 %}<img src="{{ url_for('static', filename=product.images[0].image_path) }}" alt="{{ t('الصورة الإضافية الأولى') }}">{% else %}<i class="fa-solid fa-plus"></i>{% endif %}</span><strong>{{ t('زاوية إضافية ١') }}</strong><small>{% if product and product.images|length > 0 %}{{ t('مضافة مسبقاً') }}{% else %}{{ t('صورة تفاصيل أو زاوية ثانية') }}{% endif %}</small><input type="file" name="gallery" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-photo-extra></label>
-      <div class="photo-slot photo-slot-extra" data-photo-slot><span class="photo-slot-preview">{% if product and product.images|length > 1 %}<img src="{{ url_for('static', filename=product.images[1].image_path) }}" alt="{{ t('الصورة الإضافية الثانية') }}">{% else %}<i class="fa-solid fa-plus"></i>{% endif %}</span><strong>{{ t('زاوية إضافية ٢') }}</strong><small>{% if product and product.images|length > 1 %}{{ t('مضافة مسبقاً') }}{% else %}{{ t('الصورة الثالثة للمنتج') }}{% endif %}</small></div>
-    </div>
-    <p class="photo-help" data-photo-help>{{ t('أضيفي صورة حقيقية وواضحة للمنتج؛ ستظهر الصور الإضافية في معرض التفاصيل.') }}</p>
+<div class="admin-heading">
+  <div>
+    <span class="eyebrow">{{ t('كتالوج المتجر') }}</span>
+    <h1>{{ t('تعديل المنتج') if product else t('إضافة منتج جديد') }}</h1>
+    <p>{{ t('أدخلي معلومات المنتج الفعلية ليظهر في المتجر.') }}</p>
   </div>
-  <button class="button button-dark">{{ t('حفظ التعديلات') if product else t('إضافة المنتج') }} <i class="fa-solid fa-arrow-left"></i></button>
+  <a class="text-link" href="{{ url_for('admin.products') }}"><i class="fa-solid fa-arrow-right"></i> {{ t('العودة
+    للمنتجات') }}</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="admin-panel admin-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <h2 class="form-section-title"><i class="fa-solid fa-circle-info"></i> {{ t('معلومات المنتج') }}</h2>
+  <div class="form-grid">
+    <label class="full-span">
+      {{ t('اسم المنتج') }}
+      <input required name="name" maxlength="180"
+        value="{{ request.form.get('name', product.name if product else '') }}">
+    </label>
+    <label>
+      {{ t('القسم') }}
+      <select name="category_id">
+        <option value="">{{ t('بدون قسم') }}</option>
+        {% for category in categories %}
+        <option value="{{ category.id }}" {% if request.form.get('category_id', product.category_id if product else ''
+          )|string==category.id|string %}selected{% endif %}>{{ t(category.name) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      {{ t('السعر (MRU)') }}
+      <input required type="number" name="price" min="0.01" step="0.01" inputmode="decimal"
+        value="{{ request.form.get('price', product.price if product else '') }}">
+    </label>
+    <label>
+      {{ t('الكمية المتوفرة') }}
+      <input required type="number" name="stock" min="0" step="1" inputmode="numeric"
+        value="{{ request.form.get('stock', product.stock if product else 0) }}">
+    </label>
+    <label class="full-span">
+      {{ t('الوصف الكامل') }}
+      <textarea required name="description"
+        rows="5">{{ request.form.get('description', product.description if product else '') }}</textarea>
+    </label>
+  </div>
+
+  <h2 class="form-section-title"><i class="fa-regular fa-images"></i> {{ t('صور المنتج') }}</h2>
+  <div class="admin-photo-editor" data-photo-editor>
+    <div class="photo-editor-heading">
+      <p>{{ t('صورة رئيسية وصورتان إضافيتان كحد أقصى — JPG أو PNG أو WEBP أو GIF.') }}</p>
+      <span class="photo-count" data-photo-count>{{ 1 + (product.images|length if product else 0) if product and
+        product.image else (product.images|length if product else 0) }} / 3</span>
+    </div>
+    <div class="photo-slots">
+      <label class="photo-slot photo-slot-main">
+        <span class="photo-slot-preview">
+          {% if product and product.image %}
+          <img src="{{ url_for('static', filename=product.image) }}" alt="{{ t('الصورة الرئيسية الحالية') }}">
+          {% else %}
+          <i class="fa-regular fa-image"></i>
+          {% endif %}
+        </span>
+        <strong>{{ t('الصورة الرئيسية') }}</strong>
+        <small>{% if product %}{{ t('اختياري — اتركيه كما هو للإبقاء على الصورة') }}{% else %}{{ t('مطلوبة') }}{% endif
+          %}</small>
+        <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" {% if not product
+          %}required{% endif %} data-photo-main>
+      </label>
+      <label class="photo-slot photo-slot-extra" data-photo-slot>
+        <span class="photo-slot-preview">
+          {% if product and product.images|length > 0 %}
+          <img src="{{ url_for('static', filename=product.images[0].image_path) }}"
+            alt="{{ t('الصورة الإضافية الأولى') }}">
+          {% else %}
+          <i class="fa-solid fa-plus"></i>
+          {% endif %}
+        </span>
+        <strong>{{ t('زاوية إضافية ١') }}</strong>
+        <small>{% if product and product.images|length > 0 %}{{ t('مضافة مسبقاً') }}{% else %}{{ t('صورة تفاصيل أو زاوية
+          ثانية') }}{% endif %}</small>
+        <input type="file" name="gallery" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-photo-extra>
+      </label>
+      <div class="photo-slot photo-slot-extra" data-photo-slot>
+        <span class="photo-slot-preview">
+          {% if product and product.images|length > 1 %}
+          <img src="{{ url_for('static', filename=product.images[1].image_path) }}"
+            alt="{{ t('الصورة الإضافية الثانية') }}">
+          {% else %}
+          <i class="fa-solid fa-plus"></i>
+          {% endif %}
+        </span>
+        <strong>{{ t('زاوية إضافية ٢') }}</strong>
+        <small>{% if product and product.images|length > 1 %}{{ t('مضافة مسبقاً') }}{% else %}{{ t('الصورة الثالثة
+          للمنتج') }}{% endif %}</small>
+      </div>
+    </div>
+    {% if product and product.images %}
+    <label class="photo-remove">
+      <input type="checkbox" name="remove_gallery" value="1">
+      <span>{{ t('إزالة الصور الإضافية الحالية عند الحفظ') }}</span>
+    </label>
+    {% endif %}
+    <p class="photo-help" data-photo-help>{{ t('أضيفي صورة حقيقية وواضحة للمنتج؛ ستظهر الصور الإضافية في معرض
+      التفاصيل.') }}</p>
+  </div>
+
+  <div class="admin-form-actions">
+    <button class="button button-dark" type="submit">{{ t('حفظ التعديلات') if product else t('إضافة المنتج') }} <i
+        class="fa-solid fa-arrow-left"></i></button>
+    <a class="button button-soft" href="{{ url_for('admin.products') }}">{{ t('إلغاء') }}</a>
+  </div>
 </form>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% endblock %}

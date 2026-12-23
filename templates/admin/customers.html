@@ -1,6 +1,46 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}{{ t('العملاء') }} | {{ t('إدارة المتجر') }}{% endblock %}
 {% block admin_content %}
-<div class="admin-heading"><div><span class="eyebrow">{{ t('مجتمع بنت شام') }}</span><h1>{{ t('العملاء') }}</h1><p>{{ t('حسابات العملاء المسجلين وسجل طلباتهم.') }}</p></div></div>
-<section class="admin-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>{{ t('الاسم') }}</th><th>{{ t('البريد الإلكتروني') }}</th><th>{{ t('الهاتف') }}</th><th>{{ t('تاريخ التسجيل') }}</th><th>{{ t('الطلبات') }}</th></tr></thead><tbody>{% for customer in customers %}<tr><td><a class="table-action" href="{{ url_for('admin.customer_detail', customer_id=customer.id) }}">{{ customer.full_name }}</a></td><td>{{ customer.email }}</td><td>{{ customer.phone or '—' }}</td><td>{{ customer.created_at.strftime('%Y-%m-%d') }}</td><td>{{ customer.orders.count() }}</td></tr>{% else %}<tr><td colspan="5" class="admin-empty">{{ t('لا يوجد عملاء مسجلون بعد.') }}</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="admin-heading">
+  <div>
+    <span class="eyebrow">{{ t('مجتمع بنت شام') }}</span>
+    <h1>{{ t('العملاء') }}</h1>
+    <p>{{ t('حسابات العملاء المسجلين وسجل طلباتهم.') }}</p>
+  </div>
+</div>
+
+<section class="admin-panel">
+  {% if customers %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ t('الاسم') }}</th>
+          <th>{{ t('البريد الإلكتروني') }}</th>
+          <th>{{ t('الهاتف') }}</th>
+          <th>{{ t('تاريخ التسجيل') }}</th>
+          <th>{{ t('الطلبات') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+        <tr>
+          <td><a class="table-link" href="{{ url_for('admin.customer_detail', customer_id=customer.id) }}">{{
+              customer.full_name }}</a></td>
+          <td><bdi dir="ltr">{{ customer.email }}</bdi></td>
+          <td><bdi dir="ltr">{{ customer.phone or '—' }}</bdi></td>
+          <td>{{ customer.created_at.strftime('%Y-%m-%d') }}</td>
+          <td>{{ customer.orders.count() }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-empty-state">
+    <i class="fa-solid fa-users"></i>
+    <p>{{ t('لا يوجد عملاء مسجلون بعد.') }}</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

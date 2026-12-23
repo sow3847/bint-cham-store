@@ -1,4 +1,3 @@
-import os
 from functools import wraps
 from decimal import Decimal, InvalidOperation
 from uuid import uuid4
@@ -55,29 +54,18 @@ def save_image(file_storage):
     return "uploads/" + stored_name
 
 
-def ensure_default_admin():
-    admin = User.query.filter_by(role="admin").first()
-    if not admin:
-        initial_password = os.getenv("ADMIN_INITIAL_PASSWORD", "ppoollkk")
-        admin = User(
-            full_name="Administrator",
-            email="admin@bintcham.local",
-            role="admin",
-        )
-        admin.set_password(initial_password)
-        db.session.add(admin)
-        db.session.commit()
-    return admin
-
-
 @admin_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated and current_user.is_admin:
         return redirect(url_for("admin.dashboard"))
-    ensure_default_admin()
-    if request.method == "POST":
+    admins = User.query.filter_by(role="admin").all()
+    if not admins:
+        flash(
+            "لم يتم إعداد حساب إدارة. استخدمي الأمر flask --app app create-admin أولاً.",
+            "error",
+        )
+    elif request.method == "POST":
         password = request.form.get("password", "")
-        admins = User.query.filter_by(role="admin").all()
         matched_admin = next(
             (admin for admin in admins if admin.check_password(password)), None
         )
@@ -160,6 +148,7 @@ def product_form_data(product=None):
     extras = [extra for extra in request.files.getlist("gallery") if extra and extra.filename]
     if len(extras) > 2:
         raise ValueError("يسمح بثلاث صور للمنتج: صورة رئيسية وصورتان إضافيتان كحد أقصى.")
+    remove_extras = request.form.get("remove_gallery") == "1"
     image = save_image(request.files.get("image"))
     if product:
         product.name = name
@@ -177,7 +166,7 @@ def product_form_data(product=None):
             stock=stock_value, category_id=category_id, image=image,
         )
         db.session.add(product)
-    if extras and product.images:
+    if (extras or remove_extras) and product.images:
         product.images.clear()
     for extra in extras:
         image_path = save_image(extra)

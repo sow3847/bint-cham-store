@@ -8,6 +8,19 @@ document.addEventListener("DOMContentLoaded", function () {
   var mainPreview = editor.querySelector(".photo-slot-main .photo-slot-preview");
   var extraSlots = editor.querySelectorAll("[data-photo-slot]");
   var help = editor.querySelector("[data-photo-help]");
+  var removeToggle = document.querySelector('input[name="remove_gallery"]');
+
+  function updateRemoveToggle(mainSelected, extrasSelected) {
+    if (!removeToggle) return;
+    if (mainSelected || extrasSelected) {
+      removeToggle.checked = false;
+      removeToggle.disabled = true;
+      removeToggle.closest("label").title = "لا يلزم تحديد هذا الخيار عند اختيار صور جديدة.";
+    } else {
+      removeToggle.disabled = false;
+      removeToggle.closest("label").title = "";
+    }
+  }
 
   function showPreview(container, file) {
     var image = document.createElement("img");
@@ -27,6 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
   mainInput.addEventListener("change", function () {
     var file = mainInput.files[0];
     if (file) showPreview(mainPreview, file);
+    updateRemoveToggle(Boolean(file), galleryInput.files.length > 0);
     updateCount();
   });
 
@@ -56,6 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
     } else {
       help.textContent = "أضيفي صورة حقيقية وواضحة للمنتج؛ ستظهر الصور الإضافية في معرض التفاصيل.";
     }
+    updateRemoveToggle(mainInput.files.length > 0, galleryInput.files.length > 0);
     updateCount();
   });
 });

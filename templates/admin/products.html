@@ -1,6 +1,76 @@
 {% extends "admin/base_admin.html" %}
 {% block title %}{{ t('المنتجات') }} | {{ t('إدارة المتجر') }}{% endblock %}
 {% block admin_content %}
-<div class="admin-heading"><div><span class="eyebrow">{{ t('كتالوج المتجر') }}</span><h1>{{ t('المنتجات') }}</h1><p>{{ t('إدارة الأسعار والمخزون وصور المنتجات.') }}</p></div><a class="button button-dark" href="{{ url_for('admin.add_product') }}"><i class="fa-solid fa-plus"></i> {{ t('إضافة منتج') }}</a></div>
-<section class="admin-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>{{ t('المنتج') }}</th><th>{{ t('القسم') }}</th><th>{{ t('السعر') }}</th><th>{{ t('المخزون') }}</th><th>{{ t('إجراءات') }}</th></tr></thead><tbody>{% for product in products %}<tr><td><div class="admin-product-cell">{% if product.image %}<img src="{{ url_for('static', filename=product.image) }}" alt="">{% else %}<span class="mini-placeholder">ب</span>{% endif %}<strong>{{ product.name }}</strong></div></td><td>{{ t(product.category.name) if product.category else '—' }}</td><td>{{ "{:,.0f}".format(product.price) }} MRU</td><td>{{ product.stock }}</td><td class="action-cell"><a class="table-action" href="{{ url_for('admin.edit_product', product_id=product.id) }}">{{ t('تعديل') }}</a><form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}" data-confirm="{{ t('هل أنت متأكدة من حذف هذا المنتج؟') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="table-action danger-text">{{ t('حذف') }}</button></form></td></tr>{% else %}<tr><td colspan="5" class="admin-empty">{{ t('لا توجد منتجات بعد. أضيفي المنتجات الفعلية لعرضها في المتجر.') }}</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="admin-heading">
+  <div>
+    <span class="eyebrow">{{ t('كتالوج المتجر') }}</span>
+    <h1>{{ t('المنتجات') }}</h1>
+    <p>{{ t('إدارة الأسعار والمخزون وصور المنتجات.') }}</p>
+  </div>
+  <a class="button button-dark" href="{{ url_for('admin.add_product') }}"><i class="fa-solid fa-plus"></i> {{ t('إضافة
+    منتج') }}</a>
+</div>
+
+<section class="admin-panel">
+  {% if products %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>{{ t('المنتج') }}</th>
+          <th>{{ t('القسم') }}</th>
+          <th>{{ t('السعر') }}</th>
+          <th>{{ t('المخزون') }}</th>
+          <th>{{ t('إجراءات') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for product in products %}
+        <tr>
+          <td>
+            <div class="admin-product-cell">
+              {% if product.image %}
+              <img src="{{ url_for('static', filename=product.image) }}" alt="" loading="lazy">
+              {% else %}
+              <span class="mini-placeholder">ب</span>
+              {% endif %}
+              <strong>{{ product.name }}</strong>
+            </div>
+          </td>
+          <td>{{ t(product.category.name) if product.category else '—' }}</td>
+          <td class="num-cell">{{ "{:,.0f}".format(product.price) }} MRU</td>
+          <td>
+            {% if product.stock == 0 %}
+            <span class="status status-out">{{ t('نفد المخزون') }}</span>
+            {% elif product.stock <= 5 %} <span class="status status-low">{{ t('مخزون منخفض') }} · {{ product.stock
+              }}</span>
+              {% else %}
+              {{ product.stock }}
+              {% endif %}
+          </td>
+          <td>
+            <div class="action-cell">
+              <a class="table-action" href="{{ url_for('admin.edit_product', product_id=product.id) }}">{{ t('تعديل')
+                }}</a>
+              <form method="post" action="{{ url_for('admin.delete_product', product_id=product.id) }}"
+                data-confirm="{{ t('هل أنت متأكدة من حذف هذا المنتج؟') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="table-action danger-text" type="submit">{{ t('حذف') }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-empty-state">
+    <i class="fa-solid fa-box-open"></i>
+    <p>{{ t('لا توجد منتجات بعد. أضيفي المنتجات الفعلية لعرضها في المتجر.') }}</p>
+    <a class="button button-soft" href="{{ url_for('admin.add_product') }}"><i class="fa-solid fa-plus"></i> {{ t('إضافة
+      أول منتج') }}</a>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}
